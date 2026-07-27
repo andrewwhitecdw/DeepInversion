@@ -13,7 +13,10 @@ import numpy as np
 def load_model_pytorch(model, load_model, gpu_n=0):
     print("=> loading checkpoint '{}'".format(load_model))
 
-    checkpoint = torch.load(load_model, map_location = lambda storage, loc: storage.cuda(gpu_n))
+    if torch.cuda.is_available():
+        checkpoint = torch.load(load_model, map_location=lambda storage, loc: storage.cuda(gpu_n))
+    else:
+        checkpoint = torch.load(load_model, map_location='cpu')
 
     if 'state_dict' in checkpoint.keys():
         load_from = checkpoint['state_dict']
