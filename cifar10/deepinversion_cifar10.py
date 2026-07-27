@@ -121,7 +121,7 @@ def get_images(net, bs=256, epochs=1000, idx=-1, var_scale=0.00005,
     if random_labels:
         targets = torch.LongTensor([random.randint(0,9) for _ in range(bs)]).to('cuda')
     else:
-        targets = torch.LongTensor([0, 1, 2, 3, 4, 5, 6, 7, 8, 9] * 25 + [0, 1, 2, 3, 4, 5]).to('cuda')
+        targets = torch.LongTensor([i % 10 for i in range(bs)]).to('cuda')
 
     ## Create hooks for feature statistics catching
     loss_r_feature_layers = []
@@ -232,6 +232,10 @@ def get_images(net, bs=256, epochs=1000, idx=-1, var_scale=0.00005,
 
         train_writer.add_scalar('gener_loss_total', loss.item(), global_iteration)
         train_writer.add_scalar('gener_loss_var', (var_scale*loss_var).item(), global_iteration)
+
+    # remove registered hooks to avoid leaking them across calls
+    for hook in loss_r_feature_layers:
+        hook.close()
 
     net_student.train()
 
