@@ -245,7 +245,7 @@ class FLGradientInversion(object):
                 loss.backward(retain_graph=True)
                 optimizer.step()
                 if local_rank == 0:
-                    if iteration % save_every == 0:
+                    if save_every > 0 and iteration % save_every == 0:
                         self.logger.info(f"------------iteration {iteration}----------")
                         self.logger.info(f"total loss {loss.item()}")
                         self.logger.info(
@@ -257,7 +257,7 @@ class FLGradientInversion(object):
                             f"tvl2 loss {cfg['tv_l2'] * loss_var_l2.item()}"
                         )
                 best_inputs = inputs.clone()
-                if iteration % save_every == 0 and (save_every > 0):
+                if save_every > 0 and iteration % save_every == 0:
                     self.save_results(
                         images=best_inputs, targets=targets_in, name="recon"
                     )
