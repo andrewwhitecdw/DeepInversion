@@ -207,6 +207,7 @@ class FLGradientInversion(object):
                     + cfg["l2"] * loss_l2
                 )
                 loss = loss_aux
+                loss_grad = torch.tensor(0.0, device=device)
                 if cfg["grad_l2"] > 0:
                     new_grad = self.sim_local_updates(
                         cfg=cfg,
@@ -217,7 +218,6 @@ class FLGradientInversion(object):
                         use_sigmoid=True,
                         use_softmax=False,
                     )
-                    loss_grad = 0
                     for a, b in zip(new_grad, self.grad_lst):
                         loss_grad += cfg["grad_l2"] * (torch.norm(a - b[1]))
                     loss = loss + loss_grad
@@ -319,7 +319,7 @@ class FLGradientInversion(object):
         data = []
         for i in range(cfg["local_num_images"]):
             data.append({Keys.IMAGE: inputs[i, ...], Keys.LABEL: targets[i, ...]})
-        trainer.data_loader = DataLoader([data], batch_size=cfg["local_bs"])
+        trainer.data_loader = DataLoader(data, batch_size=cfg["local_bs"])
         if cfg["local_optim"] == "sgd":
             optimizer = torch.optim.SGD(network.parameters(), cfg["lr_local"])
         elif cfg["local_optim"] == "adam":
@@ -336,6 +336,7 @@ class FLGradientInversion(object):
         new_grad = []
         for name, _ in network.named_parameters():
             new_grad.append(params_after[name] - params_before[name])
+        network.load_state_dict(params_before)
         return new_grad
 
     @staticmethod
@@ -346,7 +347,7 @@ class FLGradientInversion(object):
         data = []
         for i in range(cfg["local_num_images"]):
             data.append({Keys.IMAGE: inputs[i, ...], Keys.LABEL: targets[i, ...]})
-        loader = DataLoader([data], batch_size=cfg["local_bs"])
+        loader = DataLoader(data, batch_size=cfg["local_bs"])
         if cfg["local_optim"] == "sgd":
             optimizer = torch.optim.SGD(network.parameters(), cfg["lr_local"])
         elif cfg["local_optim"] == "adam":
