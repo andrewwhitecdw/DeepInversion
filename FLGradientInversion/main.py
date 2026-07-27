@@ -87,6 +87,7 @@ def run(cfg):
     model_bn.load_state_dict(new_state_dict)
     assert update_sum > 0.0, "All updates are zero!"
     n_bn_updated = 0
+    bn_stats = None
     global_state_dict = net.state_dict()
     if batchnorm_file:
         bn_momentum = 0.1
