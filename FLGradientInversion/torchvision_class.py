@@ -38,18 +38,24 @@ class TorchVisionClassificationModel(torch.nn.Module):
                 out_features=num_classes,
                 bias=bias,
             )
-        elif "classifier" in dir(self.model) and "vgg" not in model_name:
-            self.model.classifier = torch.nn.Linear(
-                in_features=self.model.classifier.in_features,
-                out_features=num_classes,
-                bias=bias,
-            )
-        elif "vgg" in model_name:
-            self.model.classifier[-1] = torch.nn.Linear(
-                in_features=self.model.classifier[-1].in_features,
-                out_features=num_classes,
-                bias=bias,
-            )
+        elif "classifier" in dir(self.model):
+            classifier = self.model.classifier
+            if isinstance(classifier, torch.nn.Linear):
+                self.model.classifier = torch.nn.Linear(
+                    in_features=classifier.in_features,
+                    out_features=num_classes,
+                    bias=bias,
+                )
+            elif isinstance(classifier, torch.nn.Sequential):
+                self.model.classifier[-1] = torch.nn.Linear(
+                    in_features=classifier[-1].in_features,
+                    out_features=num_classes,
+                    bias=bias,
+                )
+            else:
+                raise ValueError(
+                    f"Model ['{model_name}'] has an unsupported classifier type {type(classifier)}."
+                )
         else:
             raise ValueError(
                 f"Model ['{model_name}'] does not have a supported classifier attribute."
