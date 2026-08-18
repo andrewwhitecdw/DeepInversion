@@ -402,11 +402,9 @@ class DeepInversionClass(object):
 
         if targets is not None:
             targets = torch.from_numpy(np.array(targets).squeeze()).cuda()
-            if use_fp16:
-                targets = targets.half()
-
-        self.get_images(net_student=net_student, targets=targets)
 
         net_teacher.eval()
+
+        self.get_images(net_student=net_student, targets=targets)
 
         self.num_generations += 1
