@@ -77,7 +77,8 @@ def run(args):
     ### load models
     if args.arch_name=="resnet50v15":
         path_to_model = "./models/resnet50v15/model_best.pth.tar"
-        load_model_pytorch(net, path_to_model, gpu_n=torch.cuda.current_device())
+        gpu_n = torch.cuda.current_device() if torch.cuda.is_available() else 0
+        load_model_pytorch(net, path_to_model, gpu_n=gpu_n)
 
     net.to(device)
     net.eval()
@@ -152,7 +153,7 @@ def run(args):
     network_output_function = lambda x: x
 
     # check accuracy of verifier
-    if args.verifier:
+    if args.verifier and net_verifier is not None:
         hook_for_display = lambda x,y: validate_one(x, y, net_verifier)
     else:
         hook_for_display = None
